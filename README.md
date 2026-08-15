@@ -1,10 +1,10 @@
-# ServiceNest
+# Fixora
 
 **Tagline:**
 A full-stack service marketplace connecting customers with trusted nearby service professionals through real-time booking, OTP verification, and location-aware provider discovery.
 
 ## Overview
-ServiceNest is a comprehensive platform designed to streamline the process of finding and booking home service professionals. By combining real-time communication, robust provider management, and location-based discovery, ServiceNest delivers a seamless experience for both customers and service providers. 
+Fixora is a comprehensive platform designed to streamline the process of finding and booking home service professionals. By combining real-time communication, robust provider management, and location-based discovery, Fixora delivers a seamless experience for both customers and service providers. 
 
 Built with scalability and user experience in mind, it leverages a modern tech stack featuring React, Express, MongoDB, Socket.io, and Google Maps integration to ensure quick connections, transparent pricing, and secure job completion.
 
@@ -46,7 +46,7 @@ The application follows a standard monolithic client-server architecture with re
 
 ## Project Structure
 ```
-ServiceNest/
+Fixora/
 ├── backend/
 │   ├── config/
 │   ├── controllers/
@@ -88,7 +88,7 @@ ServiceNest/
 ### Backend (`backend/.env`)
 ```
 PORT=5000
-MONGODB_URI=mongodb://localhost:27017/servicenest
+MONGODB_URI=mongodb://localhost:27017/fixora
 JWT_SECRET=your_jwt_secret_here
 GOOGLE_MAPS_API_KEY=your_google_maps_api_key_here
 FRONTEND_URL=http://localhost:5173

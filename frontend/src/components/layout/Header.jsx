@@ -14,7 +14,7 @@ const Header = () => {
   return (
     <header style={{ padding: '1rem', background: '#f5f5f5', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
       <div>
-        <Link to="/" style={{ textDecoration: 'none', color: '#333', fontWeight: 'bold' }}>ServiceNest</Link>
+        <Link to="/" style={{ textDecoration: 'none', color: '#333', fontWeight: 'bold' }}>Fixora</Link>
       </div>
       <nav style={{ display: 'flex', gap: '1rem', alignItems: 'center' }}>
         {!isAuthenticated ? (

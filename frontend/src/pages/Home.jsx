@@ -153,7 +153,7 @@ const Home = () => {
         
         {/* How it Works */}
         <section style={{ backgroundColor: 'var(--color-surface)', padding: 'var(--spacing-8)', borderRadius: 'var(--radius-lg)', textAlign: 'center', marginBottom: 'var(--spacing-12)' }}>
-          <h2 style={{ fontSize: '2rem', fontWeight: 'bold', marginBottom: 'var(--spacing-8)' }}>How ServiceNest Works</h2>
+          <h2 style={{ fontSize: '2rem', fontWeight: 'bold', marginBottom: 'var(--spacing-8)' }}>How Fixora Works</h2>
           <div className="grid md:grid-cols-3" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))' }}>
             <div>
               <div style={{ fontSize: '2rem', fontWeight: 'bold', color: 'var(--color-primary)', marginBottom: 'var(--spacing-2)' }}>1</div>

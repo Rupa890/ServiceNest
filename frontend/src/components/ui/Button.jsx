@@ -1,4 +1,6 @@
 import React from 'react';
+import { motion } from 'framer-motion';
+import { hoverScale } from '../../animations/scale';
 
 const Button = ({ children, variant = 'primary', className = '', ...props }) => {
   const baseStyle = {
@@ -36,10 +38,18 @@ const Button = ({ children, variant = 'primary', className = '', ...props }) => 
 
   const style = { ...baseStyle, ...variants[variant] };
 
+  const isPrimary = variant === 'primary';
+  const glowShadow = isPrimary ? { boxShadow: 'var(--shadow-glow)' } : {};
+
   return (
-    <button style={style} className={className} {...props}>
+    <motion.button 
+      style={{ ...style, ...glowShadow }} 
+      className={className} 
+      {...hoverScale}
+      {...props}
+    >
       {children}
-    </button>
+    </motion.button>
   );
 };
 

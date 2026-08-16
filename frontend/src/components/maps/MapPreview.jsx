@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
+import { motion } from 'framer-motion';
 import api from '../../services/api';
-import { FiMap } from 'react-icons/fi';
+import { FiMapPin } from 'react-icons/fi';
 
 const MapPreview = ({ lat, lng, address }) => {
   const [displayAddress, setDisplayAddress] = useState(address);
@@ -28,7 +29,12 @@ const MapPreview = ({ lat, lng, address }) => {
   }, [lat, lng, address]);
 
   return (
-    <div style={{
+    <motion.div 
+      initial={{ opacity: 0, scale: 0.95 }}
+      whileInView={{ opacity: 1, scale: 1 }}
+      viewport={{ once: true }}
+      transition={{ duration: 0.5 }}
+      style={{
       width: '100%',
       height: '200px',
       backgroundColor: '#e5e7eb',
@@ -42,22 +48,31 @@ const MapPreview = ({ lat, lng, address }) => {
       position: 'relative'
     }}>
       {/* Fallback pattern background to look like a map */}
-      <div style={{
+      <motion.div 
+        animate={{ backgroundPosition: ['0px 0px', '20px 20px'] }}
+        transition={{ repeat: Infinity, duration: 4, ease: 'linear' }}
+        style={{
         position: 'absolute',
-        inset: 0,
+        inset: -20,
         opacity: 0.1,
         backgroundImage: 'radial-gradient(var(--color-primary) 1px, transparent 1px)',
         backgroundSize: '20px 20px'
       }} />
       
-      <FiMap size={32} style={{ marginBottom: '0.5rem', zIndex: 1 }} />
+      <motion.div 
+        animate={{ y: [0, -10, 0] }}
+        transition={{ duration: 2, repeat: Infinity, ease: 'easeInOut' }}
+        style={{ zIndex: 1, color: 'var(--color-primary)' }}
+      >
+        <FiMapPin size={32} style={{ marginBottom: '0.5rem' }} />
+      </motion.div>
       <div style={{ zIndex: 1, padding: '0 1rem', textAlign: 'center' }}>
-        <p style={{ fontWeight: '500', color: 'var(--color-text)' }}>Service Location Map</p>
+        <p style={{ fontWeight: '500', color: 'var(--color-text)' }}>Service Location</p>
         <p style={{ fontSize: '0.875rem' }}>
           {loading ? 'Loading address...' : (displayAddress || 'Location coordinates hidden')}
         </p>
       </div>
-    </div>
+    </motion.div>
   );
 };
 

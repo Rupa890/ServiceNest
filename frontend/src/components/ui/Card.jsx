@@ -1,4 +1,5 @@
 import React from 'react';
+import { motion } from 'framer-motion';
 
 const Card = ({ children, className = '', onClick, style = {} }) => {
   const baseStyle = {
@@ -12,15 +13,15 @@ const Card = ({ children, className = '', onClick, style = {} }) => {
   };
 
   return (
-    <div 
+    <motion.div 
       style={{ ...baseStyle, ...style }} 
       className={className} 
       onClick={onClick}
-      onMouseEnter={(e) => onClick && (e.currentTarget.style.transform = 'translateY(-2px)', e.currentTarget.style.boxShadow = 'var(--shadow-md)')}
-      onMouseLeave={(e) => onClick && (e.currentTarget.style.transform = 'none', e.currentTarget.style.boxShadow = 'var(--shadow-sm)')}
+      whileHover={onClick ? { y: -4, boxShadow: 'var(--shadow-lg)' } : {}}
+      transition={{ duration: 0.2 }}
     >
       {children}
-    </div>
+    </motion.div>
   );
 };
 

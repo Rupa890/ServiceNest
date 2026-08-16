@@ -1,4 +1,5 @@
-import React from 'react';
+import React, { memo } from 'react';
+import { motion } from 'framer-motion';
 import { FiClock, FiCheckCircle, FiPlay, FiStar, FiXCircle } from 'react-icons/fi';
 
 const BookingTimeline = ({ status }) => {
@@ -28,12 +29,16 @@ const BookingTimeline = ({ status }) => {
       <div style={{ position: 'absolute', top: '50%', left: '0', right: '0', height: '2px', backgroundColor: 'var(--color-border)', zIndex: 0, transform: 'translateY(-50%)' }} />
       
       {/* Active Line */}
-      <div style={{ 
-        position: 'absolute', top: '50%', left: '0', 
-        width: `${(activeIndex / (steps.length - 1)) * 100}%`, 
-        height: '2px', backgroundColor: 'var(--color-primary)', zIndex: 0, transform: 'translateY(-50%)',
-        transition: 'width 0.3s ease'
-      }} />
+      <motion.div 
+        initial={{ width: 0 }}
+        animate={{ width: `${(activeIndex / (steps.length - 1)) * 100}%` }}
+        transition={{ duration: 0.8, ease: 'easeInOut' }}
+        style={{ 
+          position: 'absolute', top: '50%', left: '0', 
+          height: '3px', backgroundColor: 'var(--color-primary)', zIndex: 0, transform: 'translateY(-50%)',
+          borderRadius: '2px'
+        }} 
+      />
 
       {steps.map((step, index) => {
         const isActive = index <= activeIndex;
@@ -42,17 +47,22 @@ const BookingTimeline = ({ status }) => {
         
         return (
           <div key={step.id} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', zIndex: 1, gap: '0.5rem' }}>
-            <div style={{ 
-              width: '40px', height: '40px', borderRadius: '50%', 
-              backgroundColor: isActive ? 'var(--color-primary)' : 'var(--color-surface)',
-              border: `2px solid ${isActive ? 'var(--color-primary)' : 'var(--color-border)'}`,
-              color: isActive ? 'white' : 'var(--color-text-muted)',
-              display: 'flex', alignItems: 'center', justifyContent: 'center',
-              boxShadow: isCurrent ? '0 0 0 4px rgba(0, 112, 243, 0.2)' : 'none',
-              transition: 'all 0.3s ease'
-            }}>
+            <motion.div 
+              initial={false}
+              animate={{ 
+                scale: isCurrent ? 1.1 : 1,
+                boxShadow: isCurrent ? '0 0 0 4px rgba(79, 70, 229, 0.2)' : 'none'
+              }}
+              transition={{ type: 'spring', stiffness: 300, damping: 20 }}
+              style={{ 
+                width: '40px', height: '40px', borderRadius: '50%', 
+                backgroundColor: isActive ? 'var(--color-primary)' : 'var(--color-surface)',
+                border: `2px solid ${isActive ? 'var(--color-primary)' : 'var(--color-border)'}`,
+                color: isActive ? 'white' : 'var(--color-text-muted)',
+                display: 'flex', alignItems: 'center', justifyContent: 'center'
+              }}>
               <Icon size={20} />
-            </div>
+            </motion.div>
             <div style={{ 
               fontSize: '0.75rem', fontWeight: isActive ? 'bold' : 'normal', 
               color: isActive ? 'var(--color-text)' : 'var(--color-text-muted)',
@@ -67,4 +77,4 @@ const BookingTimeline = ({ status }) => {
   );
 };
 
-export default BookingTimeline;
+export default memo(BookingTimeline);

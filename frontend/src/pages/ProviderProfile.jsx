@@ -7,6 +7,7 @@ import Button from '../components/ui/Button';
 import Badge from '../components/ui/Badge';
 import MapPreview from '../components/maps/MapPreview';
 import BookingModal from '../components/booking/BookingModal';
+import ReviewCard from '../components/reviews/ReviewCard';
 import { FiStar, FiMapPin, FiBriefcase, FiCheckCircle } from 'react-icons/fi';
 
 const ProviderProfile = () => {
@@ -15,6 +16,7 @@ const ProviderProfile = () => {
   const { isAuthenticated, userType } = useAuth();
   const [provider, setProvider] = useState(null);
   const [reviews, setReviews] = useState([]);
+  const [reviewsMetadata, setReviewsMetadata] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [bookingModalOpen, setBookingModalOpen] = useState(false);
@@ -32,6 +34,10 @@ const ProviderProfile = () => {
         }
         if (reviewsRes?.data?.success) {
           setReviews(reviewsRes.data.data);
+          setReviewsMetadata({
+            total: reviewsRes.data.total,
+            ratingDistribution: reviewsRes.data.ratingDistribution
+          });
         }
       } catch (err) {
         console.error('Failed to fetch provider profile', err);
@@ -145,29 +151,59 @@ const ProviderProfile = () => {
         </div>
       </div>
 
-      {/* Reviews Section */}
+      {/* Trust & Reviews Section */}
       <div style={{ marginTop: 'var(--spacing-12)' }}>
         <h2 style={{ fontSize: '2rem', fontWeight: 'bold', marginBottom: 'var(--spacing-6)' }}>Customer Reviews</h2>
+        
+        {reviewsMetadata?.ratingDistribution && reviewsMetadata.total > 0 && (
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '2rem', marginBottom: 'var(--spacing-8)', padding: 'var(--spacing-6)', backgroundColor: 'var(--color-surface)', borderRadius: 'var(--radius-lg)', border: '1px solid var(--color-border)' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', minWidth: '150px' }}>
+              <div style={{ fontSize: '3rem', fontWeight: 'bold', color: 'var(--color-text)' }}>
+                {provider.rating?.average?.toFixed(1) || '0.0'}
+              </div>
+              <div style={{ display: 'flex', color: 'var(--color-warning)', marginBottom: '0.5rem' }}>
+                {[...Array(5)].map((_, i) => (
+                  <FiStar key={i} fill={i < Math.round(provider.rating?.average || 0) ? 'currentColor' : 'none'} size={24} />
+                ))}
+              </div>
+              <div style={{ color: 'var(--color-text-muted)' }}>{reviewsMetadata.total} Reviews</div>
+            </div>
+            
+            <div style={{ flex: 1, minWidth: '250px' }}>
+              {[5, 4, 3, 2, 1].map(star => {
+                const count = reviewsMetadata.ratingDistribution?.find(r => r._id === star)?.count || 0;
+                const percentage = reviewsMetadata.total ? (count / reviewsMetadata.total) * 100 : 0;
+                return (
+                  <div key={star} style={{ display: 'flex', alignItems: 'center', gap: '1rem', marginBottom: '0.5rem' }}>
+                    <div style={{ width: '40px', display: 'flex', alignItems: 'center', gap: '0.25rem' }}>
+                      {star} <FiStar fill="var(--color-warning)" color="var(--color-warning)" size={14} />
+                    </div>
+                    <div style={{ flex: 1, height: '8px', backgroundColor: 'var(--color-border)', borderRadius: '4px', overflow: 'hidden' }}>
+                      <div style={{ height: '100%', backgroundColor: 'var(--color-warning)', width: `${percentage}%` }} />
+                    </div>
+                    <div style={{ width: '30px', textAlign: 'right', fontSize: '0.875rem', color: 'var(--color-text-muted)' }}>{count}</div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        )}
         
         {reviews.length === 0 ? (
           <p style={{ color: 'var(--color-text-muted)' }}>No reviews yet for this professional.</p>
         ) : (
           <div className="grid grid-cols-1" style={{ gap: 'var(--spacing-4)' }}>
             {reviews.map(review => (
-              <div key={review._id} style={{ padding: 'var(--spacing-6)', backgroundColor: 'var(--color-surface)', borderRadius: 'var(--radius-lg)', border: '1px solid var(--color-border)' }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 'var(--spacing-2)' }}>
-                  <div style={{ fontWeight: 'bold' }}>{review.user?.name || 'Customer'}</div>
-                  <div style={{ display: 'flex', color: 'var(--color-warning)' }}>
-                    {[...Array(5)].map((_, i) => (
-                      <FiStar key={i} fill={i < review.rating ? 'currentColor' : 'none'} />
-                    ))}
-                  </div>
-                </div>
-                <p style={{ color: 'var(--color-text)' }}>{review.comment}</p>
-                <div style={{ color: 'var(--color-text-muted)', fontSize: '0.875rem', marginTop: 'var(--spacing-2)' }}>
-                  {new Date(review.createdAt).toLocaleDateString()}
-                </div>
-              </div>
+              <ReviewCard 
+                key={review._id} 
+                review={review} 
+                currentUser={isAuthenticated ? { _id: userType === 'provider' ? provider._id : undefined, role: userType } : null} 
+                onReviewUpdated={(updatedReview) => setReviews(reviews.map(r => r._id === updatedReview._id ? updatedReview : r))}
+                onReviewDeleted={(deletedId) => {
+                  setReviews(reviews.filter(r => r._id !== deletedId));
+                  setReviewsMetadata(prev => ({ ...prev, total: prev.total - 1 }));
+                }}
+              />
             ))}
           </div>
         )}

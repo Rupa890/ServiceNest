@@ -3,7 +3,7 @@ import { Navigate, Outlet, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 
 export const ProtectedRoute = ({ allowedRoles }) => {
-  const { isAuthenticated, isLoading, userType } = useAuth();
+  const { isAuthenticated, isLoading, userType, user } = useAuth();
   const location = useLocation();
 
   if (isLoading) {
@@ -14,9 +14,13 @@ export const ProtectedRoute = ({ allowedRoles }) => {
     return <Navigate to="/login" state={{ from: location }} replace />;
   }
 
-  if (allowedRoles && !allowedRoles.includes(userType)) {
+  // user.role is where 'admin' is stored, userType is just 'user' or 'provider'
+  const actualRole = user?.role || userType;
+
+  if (allowedRoles && !allowedRoles.includes(actualRole)) {
     // If authenticated but wrong role, send them to their dashboard
-    if (userType === 'provider') return <Navigate to="/provider/dashboard" replace />;
+    if (actualRole === 'admin') return <Navigate to="/admin/dashboard" replace />;
+    if (actualRole === 'provider') return <Navigate to="/provider/dashboard" replace />;
     return <Navigate to="/dashboard" replace />;
   }
 
@@ -24,14 +28,16 @@ export const ProtectedRoute = ({ allowedRoles }) => {
 };
 
 export const GuestRoute = () => {
-  const { isAuthenticated, isLoading, userType } = useAuth();
+  const { isAuthenticated, isLoading, userType, user } = useAuth();
 
   if (isLoading) {
     return <div>Loading...</div>;
   }
 
   if (isAuthenticated) {
-    if (userType === 'provider') return <Navigate to="/provider/dashboard" replace />;
+    const actualRole = user?.role || userType;
+    if (actualRole === 'admin') return <Navigate to="/admin/dashboard" replace />;
+    if (actualRole === 'provider') return <Navigate to="/provider/dashboard" replace />;
     return <Navigate to="/dashboard" replace />;
   }
 
